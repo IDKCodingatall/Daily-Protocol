@@ -213,6 +213,13 @@
   .ms-item.protein.under{border-color:var(--clay)} .ms-item.protein.under .ms-v{color:var(--clay)}
   .ms-cap{grid-column:1/-1;font-size:.74rem;color:var(--muted);font-style:italic;text-align:center;margin-top:-.15rem}
 
+  /* ---------- Workouts ---------- */
+  .wk-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;
+    padding:.75rem .2rem;border-bottom:1px solid var(--line)}
+  .wk-row:last-child{border-bottom:none}
+  .wk-name{font-weight:600;font-size:.96rem}
+  .wk-sets{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--teal);white-space:nowrap}
+
   /* ---------- Tracker ---------- */
   .trk-date{display:flex;align-items:center;justify-content:center;gap:1rem;margin-bottom:1.3rem}
   .trk-date button{background:var(--surface);border:1px solid var(--line);color:var(--text);width:38px;height:38px;
@@ -316,7 +323,8 @@
     <button class="tabbtn" data-tab="meals">02 · Meals</button>
     <button class="tabbtn" data-tab="night">03 · Night Before</button>
     <button class="tabbtn" data-tab="rules">04 · Rules</button>
-    <button class="tabbtn" data-tab="tracker">05 · Tracker</button>
+    <button class="tabbtn" data-tab="workouts">05 · Workouts</button>
+    <button class="tabbtn" data-tab="tracker">06 · Tracker</button>
   </nav>
 
   <header>
@@ -396,9 +404,27 @@
     </div>
   </section>
 
+  <!-- WORKOUTS -->
+  <section class="tabpanel" id="tab-workouts">
+    <div class="shead">
+      <span class="num">05</span><h2>Workout program</h2>
+      <span class="hint">3-day split.<br>Tap a day.</span>
+    </div>
+    <div class="mcard">
+      <div class="mhead">
+        <span class="mtag">Program</span>
+        <span class="mtime">3 sets × 10 reps</span>
+        <h3 id="wkFocus">Day 1 — Chest &amp; Triceps</h3>
+      </div>
+      <div class="pills" id="wkPills"></div>
+      <div class="panel" id="wkPanel"></div>
+      <p class="mnote">Your current split — 3 sets of 10 reps on every movement. Log sets on the Tracker tab if you want to keep a record.</p>
+    </div>
+  </section>
+
   <!-- TRACKER -->
   <section class="tabpanel" id="tab-tracker">
-    <div class="shead"><span class="num">05</span><h2>Daily tracker</h2><span class="hint">Log what you actually ate.<br>Totals update live.</span></div>
+    <div class="shead"><span class="num">06</span><h2>Daily tracker</h2><span class="hint">Log what you actually ate.<br>Totals update live.</span></div>
     <div class="trk-date">
       <button id="dPrev" aria-label="Previous day">◀</button>
       <span id="dLabel">Today</span>
@@ -749,6 +775,41 @@ document.getElementById('dPrev').addEventListener('click',()=>{curDate.setDate(c
 document.getElementById('dNext').addEventListener('click',()=>{curDate.setDate(curDate.getDate()+1);loadDay();});
 document.getElementById('dReset').addEventListener('click',()=>{log=[];saveDay();renderTracker();});
 loadDay();
+
+/* ---------- Workouts ---------- */
+const WORKOUTS = [
+  { focus: "Chest & Triceps", ex: [
+    ["Dumbbell Bench Press", "3 × 10"],
+    ["Machine Butterfly Fly", "3 × 10"],
+    ["Cable Triceps Extensions", "3 × 10"]
+  ]},
+  { focus: "Back & Biceps", ex: [
+    ["Lat Pulldown", "3 × 10"],
+    ["Cable Rows", "3 × 10"],
+    ["Dumbbell Biceps Curls", "3 × 10"]
+  ]},
+  { focus: "Shoulders & Legs", ex: [
+    ["Dumbbell Shoulder Press", "3 × 10"],
+    ["Dumbbell Squats", "3 × 10"],
+    ["Leg Extensions", "3 × 10"],
+    ["Lying / Seated Leg Curls", "3 × 10"],
+    ["Calf Raises", "3 × 10"]
+  ]}
+];
+let wkSel = 0;
+function renderWorkouts(){
+  document.getElementById('wkPills').innerHTML =
+    WORKOUTS.map((w,i)=>`<button class="pill ${i===wkSel?'active':''}" data-wk="${i}">${i+1}</button>`).join('');
+  const w = WORKOUTS[wkSel];
+  document.getElementById('wkFocus').innerHTML = `Day ${wkSel+1} — ${w.focus}`;
+  document.getElementById('wkPanel').innerHTML =
+    w.ex.map(e=>`<div class="wk-row"><span class="wk-name">${e[0]}</span><span class="wk-sets">${e[1]}</span></div>`).join('');
+}
+document.getElementById('wkPills').addEventListener('click', e=>{
+  const b = e.target.closest('.pill'); if(!b) return;
+  wkSel = +b.dataset.wk; renderWorkouts();
+});
+renderWorkouts();
 
 /* ---------- Tabs ---------- */
 function showTab(t){
