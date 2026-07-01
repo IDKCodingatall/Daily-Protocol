@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12161C; --surface:#1A2027; --surface2:#20272F;
+    --line:#2C353F; --text:#ECEEF0; --muted:#93A1AE;
+    --gold:#E0A82E; --teal:#4FB3A6; --clay:#D8836B;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.6; padding:0 0 5rem;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 1.25rem}
+
+  /* ---------- Tabs ---------- */
+  .tabbar{display:flex;gap:.35rem;flex-wrap:wrap;position:sticky;top:0;z-index:20;
+    background:var(--bg);border-bottom:1px solid var(--line);padding:.55rem 0;margin-bottom:.4rem}
+  .tabbtn{background:none;border:none;color:var(--muted);cursor:pointer;
+    font-family:'JetBrains Mono',monospace;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    font-weight:600;padding:.55rem .85rem;border-radius:9px;transition:.15s;white-space:nowrap}
+  .tabbtn:hover{color:var(--text);background:var(--surface)}
+  .tabbtn.active{background:var(--surface);color:var(--gold)}
+  .tabpanel{display:none}
+  .tabpanel.active{display:block;animation:fade .25s ease}
+  section.tabpanel{margin-top:1.6rem}
+
+  /* ---------- Header ---------- */
+  header{border-bottom:1px solid var(--line);padding:2.4rem 0 1.6rem;margin-bottom:2.2rem}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:.6rem;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:clamp(2.1rem,6vw,3.2rem);line-height:1.02;letter-spacing:-.02em;
+  }
+  h1 span{color:var(--muted);font-weight:500}
+  .sub{color:var(--muted);font-size:.95rem;margin-top:.7rem;max-width:46ch}
+
+  /* ---------- Toggle ---------- */
+  .control{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:1.6rem}
+  .toggle{
+    display:inline-flex;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:4px;font-family:'JetBrains Mono',monospace;
+  }
+  .toggle button{
+    background:none;border:none;color:var(--muted);cursor:pointer;
+    font-family:inherit;font-size:.82rem;font-weight:500;letter-spacing:.04em;
+    padding:.5rem 1.1rem;border-radius:999px;transition:.18s;
+  }
+  .toggle button.active{background:var(--gold);color:#1a1400;font-weight:700}
+  .toggle-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- Stat strip ---------- */
+  .stats{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:.6rem;margin-top:1.6rem;
+  }
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem}
+  .stat .k{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1.15rem;margin-top:.15rem}
+  .stat .v.gold{color:var(--gold)} .stat .v.teal{color:var(--teal)}
+
+  /* ---------- Section heads ---------- */
+  section{margin-top:3rem}
+  .shead{display:flex;align-items:baseline;gap:.8rem;margin-bottom:1.3rem}
+  .shead .num{font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:.8rem;font-weight:700}
+  .shead h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1.5rem;letter-spacing:-.01em}
+  .shead .hint{font-size:.8rem;color:var(--muted);margin-left:auto;text-align:right}
+
+  /* ---------- Timeline ---------- */
+  .timeline{position:relative;padding-left:1.4rem}
+  .timeline::before{content:"";position:absolute;left:5.3rem;top:.4rem;bottom:.4rem;
+    width:2px;background:var(--line)}
+  .row{display:grid;grid-template-columns:5.3rem 1fr;gap:1.2rem;position:relative;padding:.55rem 0}
+  .row .t{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:500;
+    color:var(--text);text-align:right;padding-top:.05rem;white-space:nowrap}
+  .row .body{position:relative;padding-left:1.3rem}
+  .row .body::before{content:"";position:absolute;left:-0.35rem;top:.55rem;
+    width:9px;height:9px;border-radius:50%;background:var(--surface2);border:2px solid var(--line);transform:translateX(-50%)}
+  .row .lbl{font-weight:600;font-size:.98rem}
+  .row .det{color:var(--muted);font-size:.85rem;margin-top:.1rem}
+  .row.key .body::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px rgba(224,168,46,.14)}
+  .row.key{background:linear-gradient(90deg,rgba(224,168,46,.07),transparent 70%);
+    border-radius:10px;margin-left:-.5rem;padding-left:.5rem}
+  .row.key .lbl{color:var(--gold)}
+  .row.sleep .body::before{background:var(--teal);border-color:var(--teal)}
+  .row.sleep .lbl{color:var(--teal)}
+
+  /* ---------- Meals ---------- */
+  .meal-group{margin-bottom:1.6rem}
+  .mg-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem}
+  .mg-tag{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.1em;
+    text-transform:uppercase;color:#1a1400;background:var(--gold);padding:.22rem .5rem;border-radius:6px;font-weight:700}
+  .mg-time{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--muted)}
+  .mg-head h3{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1.12rem}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem}
+  .opt{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:1rem;transition:.18s;cursor:default}
+  .opt:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .opt .pick{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--gold);
+    letter-spacing:.1em;font-weight:700;margin-bottom:.4rem}
+  .opt .name{font-weight:600;font-size:.96rem;margin-bottom:.35rem}
+  .opt .desc{color:var(--muted);font-size:.83rem;line-height:1.5}
+  .opt .macro{font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--teal);
+    margin-top:.6rem;padding-top:.5rem;border-top:1px solid var(--line);font-weight:500}
+  .note{font-size:.8rem;color:var(--muted);margin-top:.7rem;font-style:italic}
+  .fixed-snack{background:var(--surface2);border:1px dashed var(--line);border-radius:var(--radius);
+    padding:1rem 1.1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-top:.4rem}
+  .fixed-snack .tag{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:.2rem .5rem;border-radius:6px}
+  .fixed-snack .nm{font-weight:600;font-size:.92rem}
+  .fixed-snack .ds{color:var(--muted);font-size:.83rem}
+  .fixed-snack .mc{font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--teal);margin-left:auto}
+
+  /* ---------- Checklist ---------- */
+  .checklist{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.5rem .4rem}
+  .check{display:flex;align-items:flex-start;gap:.85rem;padding:.7rem .9rem;border-radius:10px;
+    cursor:pointer;transition:background .15s;user-select:none}
+  .check:hover{background:var(--surface2)}
+  .check .box{flex-shrink:0;width:20px;height:20px;border:2px solid var(--line);border-radius:6px;
+    margin-top:.12rem;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .check .box svg{width:12px;height:12px;opacity:0;transform:scale(.5);transition:.15s}
+  .check.done .box{background:var(--teal);border-color:var(--teal)}
+  .check.done .box svg{opacity:1;transform:scale(1)}
+  .check .txt{font-size:.93rem;font-weight:500}
+  .check .txt small{display:block;color:var(--muted);font-weight:400;font-size:.8rem;margin-top:.05rem}
+  .check.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--teal)}
+  .check.must .txt::after{content:"MUST";font-family:'JetBrains Mono',monospace;font-size:.6rem;
+    letter-spacing:.1em;background:rgba(216,131,107,.16);color:var(--clay);
+    padding:.1rem .35rem;border-radius:4px;margin-left:.5rem;vertical-align:middle;text-decoration:none;display:inline-block}
+  .progress{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem}
+  .bar{flex:1;height:6px;background:var(--surface2);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+  .pcount{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--muted);white-space:nowrap}
+  .reset{background:none;border:1px solid var(--line);color:var(--muted);cursor:pointer;
+    font-family:'JetBrains Mono',monospace;font-size:.72rem;padding:.35rem .7rem;border-radius:7px;transition:.15s}
+  .reset:hover{border-color:var(--clay);color:var(--clay)}
+  .addcheck{display:flex;gap:.5rem;margin-top:.85rem}
+  .addcheck input{flex:1;background:var(--surface2);border:1px solid var(--line);color:var(--text);
+    border-radius:9px;padding:.65rem .85rem;font-family:inherit;font-size:.92rem}
+  .addcheck input:focus{outline:none;border-color:var(--gold)}
+  .addcheck button{background:var(--gold);color:#1a1400;border:none;border-radius:9px;padding:.65rem 1.2rem;
+    font-weight:700;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:.8rem}
+  .addcheck button:hover{filter:brightness(1.08)}
+  .chk-x{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.2rem;
+    line-height:1;padding:0 .15rem;flex-shrink:0}
+  .chk-x:hover{color:var(--clay)}
+
+  /* ---------- Hard rules ---------- */
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.7rem}
+  .rule{display:flex;gap:.7rem;background:var(--surface);border:1px solid var(--line);
+    border-left:3px solid var(--clay);border-radius:10px;padding:.85rem 1rem}
+  .rule .ico{color:var(--clay);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.9rem;flex-shrink:0}
+  .rule .rt{font-size:.86rem;line-height:1.45}
+  .rule .rt b{font-weight:600}
+
+  /* ---------- Interactive meal selector ---------- */
+  .mcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:1.1rem 1.2rem;margin-bottom:1rem}
+  .mcard .mhead{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.9rem}
+  .mcard .mtag{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.1em;
+    text-transform:uppercase;color:#1a1400;background:var(--gold);padding:.24rem .55rem;border-radius:6px;font-weight:700}
+  .mcard .mtime{font-family:'JetBrains Mono',monospace;font-size:.76rem;color:var(--muted)}
+  .mcard h3{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1.05rem;width:100%;margin-top:-.2rem}
+  .pills{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+  .pill{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);
+    color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:600;
+    cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center}
+  .pill:hover{border-color:var(--gold);color:var(--text)}
+  .pill.active{background:var(--gold);border-color:var(--gold);color:#1a1400}
+  .pill.dice{width:auto;padding:0 .7rem;gap:.35rem;color:var(--teal);border-color:var(--line)}
+  .pill.dice:hover{border-color:var(--teal)}
+  .panel{border-top:1px solid var(--line);padding-top:.9rem;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .panel .pname{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1.18rem;display:flex;
+    align-items:baseline;flex-wrap:wrap;gap:.5rem}
+  .panel .pbadge{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.08em;
+    text-transform:uppercase;padding:.16rem .45rem;border-radius:5px;font-weight:700}
+  .pbadge.go{background:rgba(79,179,166,.16);color:var(--teal)}
+  .pbadge.warn{background:rgba(216,131,107,.16);color:var(--clay)}
+  .panel .pdesc{color:var(--muted);font-size:.9rem;line-height:1.6;margin-top:.5rem}
+  .panel .pdesc b{color:var(--text);font-weight:600}
+  .panel .pharini{font-size:.82rem;color:var(--muted);margin-top:.55rem;padding-left:.7rem;border-left:2px solid var(--line)}
+  .panel .pharini b{color:var(--teal);font-weight:600}
+  .panel .pmacro{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--teal);font-weight:500;
+    margin-top:.7rem;display:inline-block;background:var(--surface2);padding:.35rem .7rem;border-radius:7px}
+  .mnote{font-size:.8rem;color:var(--muted);margin-top:.85rem;font-style:italic;line-height:1.55}
+
+  /* ---------- Macro summary ---------- */
+  .macsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:.5rem;margin-bottom:1.4rem;
+    position:sticky;top:3rem;z-index:5}
+  .ms-item{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:.65rem .5rem;text-align:center}
+  .ms-item .ms-k{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .ms-item .ms-v{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1.12rem;margin-top:.15rem}
+  .ms-item .ms-v span{font-size:.66rem;color:var(--muted);font-weight:500}
+  .ms-item.protein{border-width:2px}
+  .ms-item.protein.ok{border-color:var(--teal)}  .ms-item.protein.ok .ms-v{color:var(--teal)}
+  .ms-item.protein.under{border-color:var(--clay)} .ms-item.protein.under .ms-v{color:var(--clay)}
+  .ms-cap{grid-column:1/-1;font-size:.74rem;color:var(--muted);font-style:italic;text-align:center;margin-top:-.15rem}
+
+  /* ---------- Tracker ---------- */
+  .trk-date{display:flex;align-items:center;justify-content:center;gap:1rem;margin-bottom:1.3rem}
+  .trk-date button{background:var(--surface);border:1px solid var(--line);color:var(--text);width:38px;height:38px;
+    border-radius:9px;cursor:pointer;font-size:.95rem;transition:.15s}
+  .trk-date button:hover{border-color:var(--gold);color:var(--gold)}
+  .trk-date #dLabel{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1.05rem;min-width:12rem;text-align:center}
+  .trk-totals{display:grid;gap:.75rem;margin-bottom:1.5rem}
+  .tbar-top{display:flex;justify-content:space-between;align-items:baseline;font-size:.85rem;margin-bottom:.32rem}
+  .tbar-num{font-family:'JetBrains Mono',monospace;font-weight:600}
+  .tbar-num small{color:var(--muted);font-weight:400}
+  .tbar-track{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+  .tbar-track i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+  .tbar.pbar .tbar-track i{background:var(--clay)}
+  .tbar.pbar.ok .tbar-track i{background:var(--teal)}
+  .tbar.pbar.ok .tbar-num{color:var(--teal)}
+  .trk-log{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.4rem}
+  .log-empty{color:var(--muted);font-style:italic;font-size:.88rem;padding:.9rem;text-align:center;
+    border:1px dashed var(--line);border-radius:10px}
+  .log-row{display:flex;align-items:center;gap:.7rem;background:var(--surface);border:1px solid var(--line);
+    border-radius:9px;padding:.55rem .8rem}
+  .log-nm{font-weight:600;font-size:.9rem;flex:1}
+  .log-mc{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);white-space:nowrap}
+  .log-x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.25rem;line-height:1;padding:0 .15rem}
+  .log-x:hover{color:var(--clay)}
+  .trk-sub{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--gold);margin:1.1rem 0 .55rem}
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem}
+  .chip{background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:8px;
+    padding:.45rem .7rem;font-size:.8rem;cursor:pointer;transition:.15s;text-align:left}
+  .chip:hover{border-color:var(--gold);transform:translateY(-1px)}
+  .chip small{color:var(--teal);font-family:'JetBrains Mono',monospace;font-size:.68rem;margin-left:.35rem}
+  .customrow{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.3rem}
+  .customrow input{background:var(--surface2);border:1px solid var(--line);color:var(--text);border-radius:8px;
+    padding:.5rem .6rem;font-family:inherit;font-size:.85rem}
+  .customrow input:focus{outline:none;border-color:var(--gold)}
+  .customrow input.nm{flex:1;min-width:8rem}
+  .customrow input.mn{width:4.4rem;font-family:'JetBrains Mono',monospace}
+  .customrow .cadd{background:var(--gold);color:#1a1400;border:none;border-radius:8px;padding:.55rem 1.1rem;
+    font-weight:700;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:.8rem}
+  .customrow .cadd:hover{filter:brightness(1.08)}
+
+  footer{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.8rem;font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+
+  /* ---------- Polish + motion ---------- */
+  body{background:
+    radial-gradient(1100px 520px at 50% -8%, rgba(224,168,46,.10), transparent 60%),
+    radial-gradient(900px 620px at 100% 2%, rgba(79,179,166,.06), transparent 55%),
+    var(--bg);background-attachment:fixed}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:48px 48px;
+    -webkit-mask-image:radial-gradient(circle at 50% -5%,#000,transparent 75%);
+    mask-image:radial-gradient(circle at 50% -5%,#000,transparent 75%)}
+  .wrap{position:relative;z-index:1}
+  .tabbar{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);background:rgba(18,22,28,.82)}
+  .tabbtn{position:relative}
+  .tabbtn::after{content:"";position:absolute;left:.85rem;right:.85rem;bottom:-.55rem;height:2px;border-radius:2px;
+    background:var(--gold);transform:scaleX(0);transform-origin:center;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+  .tabbtn.active::after{transform:scaleX(1)}
+  .tabpanel.active{display:block;animation:none}
+  .tabpanel.active > *{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+  .tabpanel.active > *:nth-child(1){animation-delay:.03s}
+  .tabpanel.active > *:nth-child(2){animation-delay:.07s}
+  .tabpanel.active > *:nth-child(3){animation-delay:.11s}
+  .tabpanel.active > *:nth-child(4){animation-delay:.15s}
+  .tabpanel.active > *:nth-child(5){animation-delay:.19s}
+  .tabpanel.active > *:nth-child(6){animation-delay:.23s}
+  .tabpanel.active > *:nth-child(n+7){animation-delay:.26s}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .pill,.chip,.cadd,.addcheck button,.toggle button,.tabbtn{transition:transform .12s ease,background .15s,border-color .15s,color .15s,filter .15s,box-shadow .15s}
+  .pill:active,.chip:active,.cadd:active,.addcheck button:active,.tabbtn:active{transform:scale(.94)}
+  .pill.active{background:linear-gradient(180deg,#f1c057,#d8a02a);box-shadow:0 4px 14px -5px rgba(224,168,46,.6)}
+  .toggle button.active{background:linear-gradient(180deg,#f1c057,#d8a02a);box-shadow:0 4px 14px -5px rgba(224,168,46,.55)}
+  .mcard{background:linear-gradient(180deg,rgba(255,255,255,.018),transparent 60%),var(--surface);
+    box-shadow:0 10px 30px -22px rgba(0,0,0,.9)}
+  .opt:hover,.chip:hover{box-shadow:0 10px 24px -16px rgba(224,168,46,.55)}
+  .stat{transition:transform .15s ease,border-color .15s}
+  .stat:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .tbar-track i{background:linear-gradient(90deg,#d8a02a,#f1c057)}
+  .tbar.pbar .tbar-track i{background:linear-gradient(90deg,#c76f57,#d8836b)}
+  .tbar.pbar.ok .tbar-track i{background:linear-gradient(90deg,#3d9b8f,#4fb3a6);box-shadow:0 0 14px -2px rgba(79,179,166,.6)}
+  .bar i{background:linear-gradient(90deg,#3d9b8f,#4fb3a6)}
+  .ms-item.protein.ok{box-shadow:0 0 0 1px var(--teal),0 0 20px -7px rgba(79,179,166,.55)}
+  .pill.dice.spin{animation:spin .5s ease}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media(max-width:560px){
+    .row{grid-template-columns:4.4rem 1fr;gap:.7rem}
+    .timeline::before{left:4.4rem}
+    .shead .hint{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tabbtn active" data-tab="schedule">01 · Schedule</button>
+    <button class="tabbtn" data-tab="meals">02 · Meals</button>
+    <button class="tabbtn" data-tab="night">03 · Night Before</button>
+    <button class="tabbtn" data-tab="rules">04 · Rules</button>
+    <button class="tabbtn" data-tab="tracker">05 · Tracker</button>
+  </nav>
+
+  <header>
+    <div class="eyebrow">Recomp · Office Day · Union City</div>
+    <h1>Daily Protocol <span>v1</span></h1>
+    <p class="sub">The whole day worked backward from a 9:00 AM desk arrival. Flip the wake time and the morning re-sequences itself. ~1,900 kcal · 140g protein · no fasted training · no refined sugar.</p>
+  </header>
+
+  <!-- TIMELINE -->
+  <section class="tabpanel active" id="tab-schedule">
+    <div class="control">
+      <span class="toggle-label">Wake</span>
+      <div class="toggle" id="toggle">
+        <button data-mode="530" class="active">05:30</button>
+        <button data-mode="600">06:00</button>
+      </div>
+      <span class="toggle-label" id="modeNote">relaxed home breakfast · ~40 min slack</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Wake</div><div class="v gold" id="sWake">5:30 AM</div></div>
+      <div class="stat"><div class="k">Gym</div><div class="v" id="sGym">6:00–7:20</div></div>
+      <div class="stat"><div class="k">At desk</div><div class="v">9:00 AM</div></div>
+      <div class="stat"><div class="k">Last meal</div><div class="v">by 7:00 PM</div></div>
+      <div class="stat"><div class="k">Lights out</div><div class="v teal" id="sSleep">10:00 PM</div></div>
+    </div>
+
+    <div class="shead">
+      <span class="num">01</span><h2>The day, in sequence</h2>
+      <span class="hint">Times shift with the wake toggle.<br>Fixed blocks stay put.</span>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <!-- MEALS -->
+  <section class="tabpanel" id="tab-meals">
+    <div class="shead">
+      <span class="num">02</span><h2>Meals — tap a number to swap the recipe</h2>
+      <span class="hint">Every recipe we've built<br>is loaded in.</span>
+    </div>
+    <div class="macsum" id="macsum"></div>
+    <div id="meals"></div>
+
+    <p class="note">Five meals — pick one option in each. Totals update in the counter above; on the defaults the day lands ~1,820 kcal · ~150g protein.</p>
+  </section>
+
+  <!-- NIGHT BEFORE -->
+  <section class="tabpanel" id="tab-night">
+    <div class="shead">
+      <span class="num">03</span><h2>Night before — the part that makes mornings work</h2>
+      <span class="hint">Skip these and the<br>whole morning falls apart.</span>
+    </div>
+    <div class="progress">
+      <button class="reset" id="resetBtn">RESET</button>
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="pcount" id="pcount">0 / 11</span>
+    </div>
+    <div class="checklist" id="checklist"></div>
+    <div class="addcheck">
+      <input id="newCheck" placeholder="Add your own item…" maxlength="80">
+      <button id="addCheck">Add</button>
+    </div>
+  </section>
+
+  <!-- HARD RULES -->
+  <section class="tabpanel" id="tab-rules">
+    <div class="shead"><span class="num">04</span><h2>Hard rules</h2></div>
+    <div class="rules">
+      <div class="rule"><span class="ico">!</span><span class="rt"><b>No fasted training.</b> Pre-fuel at wake — light, no sugar, no dairy.</span></div>
+      <div class="rule"><span class="ico">!</span><span class="rt"><b>No refined sugar</b> anywhere in the day.</span></div>
+      <div class="rule"><span class="ico">!</span><span class="rt"><b>Curry = protein + gravy only.</b> Veggies plated on the side.</span></div>
+      <div class="rule"><span class="ico">!</span><span class="rt"><b>Oven-first, 400°F</b> for all proteins.</span></div>
+      <div class="rule"><span class="ico">!</span><span class="rt"><b>Dosa batter always in the fridge</b> = 10-minute backup dinner.</span></div>
+      <div class="rule"><span class="ico">!</span><span class="rt"><b>Chapati can swap for rice</b> on any curry night.</span></div>
+      <div class="rule"><span class="ico">!</span><span class="rt"><b>Shoulder rehab:</b> no weighted overhead or neck-loading moves.</span></div>
+      <div class="rule"><span class="ico">!</span><span class="rt"><b>Rice portions:</b> ⅔ cup you · full cup Harini.</span></div>
+    </div>
+  </section>
+
+  <!-- TRACKER -->
+  <section class="tabpanel" id="tab-tracker">
+    <div class="shead"><span class="num">05</span><h2>Daily tracker</h2><span class="hint">Log what you actually ate.<br>Totals update live.</span></div>
+    <div class="trk-date">
+      <button id="dPrev" aria-label="Previous day">◀</button>
+      <span id="dLabel">Today</span>
+      <button id="dNext" aria-label="Next day">▶</button>
+    </div>
+    <div class="trk-totals" id="trkTotals"></div>
+    <div class="trk-log" id="trkLog"></div>
+    <div class="trk-sub">Quick add · meals</div>
+    <div class="chips" id="chipMeals"></div>
+    <div class="trk-sub">Quick add · protein &amp; extras</div>
+    <div class="chips" id="chipItems"></div>
+    <div class="trk-sub">Quick add · carb sources</div>
+    <div class="chips" id="chipCarbs"></div>
+    <div class="trk-sub">Custom entry</div>
+    <div class="customrow">
+      <input class="nm" id="cName" placeholder="Food name">
+      <input class="mn" id="cK" placeholder="kcal" inputmode="numeric">
+      <input class="mn" id="cP" placeholder="P" inputmode="numeric">
+      <input class="mn" id="cC" placeholder="C" inputmode="numeric">
+      <input class="mn" id="cF" placeholder="F" inputmode="numeric">
+      <input class="mn" id="cFb" placeholder="Fib" inputmode="numeric">
+      <button class="cadd" id="cAdd">Add</button>
+    </div>
+    <button class="reset" id="dReset" style="margin-top:1.2rem">Clear this day</button>
+    <p class="mnote">Saves on this device when you open the downloaded file in a browser. Macros are estimates — use a custom entry for anything off-plan.</p>
+  </section>
+
+  <footer>DAILY PROTOCOL · OFFICE DAY · 80-MIN GYM (60 LIFT / 20 CARDIO) · BUILT FOR A 9:00 ARRIVAL</footer>
+
+</div>
+
+<script>
+/* ---------- Timeline data: [time530, time600, label, detail, class] ---------- */
+const TL = [
+  ["5:30","6:00","Wake","Up. A few sips of water while you get going is fine — the real drink comes after you brush.",""],
+  ["5:30–5:50","6:00–6:20","Bathroom + brush","Your 20 min of biology. Don't rush it — that's the point of waking early.",""],
+  ["5:50–5:55","6:20–6:25","Pre-workout drink + kit up","Drink it now, after brushing (your way). It's liquid, so no long settle needed — sip the rest in the car. Grab bag, keys, badge.",""],
+  ["5:55","6:25","Drive to gym","5-minute drive. Nothing in your stomach but water + the pre-fuel.",""],
+  ["6:00–7:20","6:30–7:50","GYM — 60 lift / 20 cardio","80 minutes. Keep overhead + neck-loading moves out (shoulder rehab).","key"],
+  ["7:20–7:30","7:50–8:00","Drive home","",""],
+  ["7:30–7:55","8:00–8:25","Shower + change","Into work clothes (laid out last night).",""],
+  ["7:55–8:30","—","Post-workout breakfast at home","Relaxed ~35 min. The real protein meal. (6:00 wake: pack it instead.)","meal530"],
+  ["8:40","8:25","Leave for work","15-minute drive. 6:00 wake: grab the packed breakfast on the way out.",""],
+  ["9:00","8:45","At desk","6:00 wake: eat the packed breakfast at your desk ~9:00.",""],
+  ["12:30 PM","12:30 PM","Lunch","Rice bowl / wrap / veg — see options above.",""],
+  ["4:00 PM","4:00 PM","Snack","Greek yogurt + OWYN + berries.",""],
+  ["6:30 PM","6:30 PM","Cook + eat dinner","Done by 7:00 — ~3 hrs before sleep, so the morning bathroom routine cooperates.",""],
+  ["7:00 PM","7:00 PM","Dinner done","Last food of the day.",""],
+  ["9:15 PM","9:45 PM","Wind down · screens off","Or you won't actually be asleep on time.","sleep"],
+  ["9:40 PM","10:10 PM","In bed","",""],
+  ["10:00 PM","10:30 PM","Lights out — asleep","7.5 hrs banked.","sleep"]
+];
+
+/* ---------- Persistent storage (works on hosted/downloaded file) ---------- */
+const _mem={};
+const Store={
+  get(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):(k in _mem?_mem[k]:null);}catch(e){return (k in _mem)?_mem[k]:null;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){_mem[k]=v;}}
+};
+
+let mode = "530";
+const tlEl = document.getElementById('timeline');
+
+function renderTimeline(){
+  tlEl.innerHTML = TL.map(r=>{
+    const t = mode==="530" ? r[0] : r[1];
+    let cls = "row";
+    if(r[4]==="key") cls+=" key";
+    if(r[4]==="sleep") cls+=" sleep";
+    // the home-breakfast row only really applies to 5:30; show a swapped version for 6:00
+    let lbl=r[2], det=r[3];
+    if(r[4]==="meal530" && mode==="600"){
+      return `<div class="row"><div class="t">8:25</div><div class="body"><div class="lbl">Leave — breakfast packed</div><div class="det">No home breakfast on the 6:00 wake. Eat it at your desk ~9:00.</div></div></div>`;
+    }
+    return `<div class="${cls}"><div class="t">${t}</div><div class="body"><div class="lbl">${lbl}</div>${det?`<div class="det">${det}</div>`:""}</div></div>`;
+  }).join("");
+}
+
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('#toggle button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+  document.getElementById('modeNote').textContent = m==="530"
+    ? "relaxed home breakfast · ~40 min slack"
+    : "breakfast packed · eaten at desk";
+  document.getElementById('sWake').textContent  = m==="530" ? "5:30 AM" : "6:00 AM";
+  document.getElementById('sGym').textContent   = m==="530" ? "6:00–7:20" : "6:30–7:50";
+  document.getElementById('sSleep').textContent = m==="530" ? "10:00 PM" : "10:30 PM";
+  updateMealTimes();
+  renderTimeline();
+}
+function updateMealTimes(){
+  const pre = document.getElementById('mPre');
+  const post = document.getElementById('mPost');
+  if(pre)  pre.textContent  = mode==="530" ? "after you brush · ~5:50" : "after you brush · ~6:20";
+  if(post) post.textContent = mode==="530" ? "~7:55 AM · at home" : "~9:00 AM · at desk";
+}
+document.getElementById('toggle').addEventListener('click',e=>{
+  if(e.target.dataset.mode) setMode(e.target.dataset.mode);
+});
+
+/* ---------- Checklist ---------- */
+const ITEMS = [
+  ["Do the dishes — sink empty, kitchen reset", "Wake up to a clean kitchen, not last night's mess.", true],
+  ["Dinner finished by 7:00 PM", "≈3 hrs before sleep.", true],
+  ["Boil a batch of eggs for the week", "Max 3 per breakfast. Grab-and-go post-workout protein.", false],
+  ["Set out the pre-workout drink", "Required — molasses + lemon + salt ready by the glass, or coconut water in the fridge.", true],
+  ["Lay out gym clothes", "", false],
+  ["Lay out work clothes", "", false],
+  ["Pack post-workout breakfast", "Only needed on a 6:00 wake.", false],
+  ["Fill the water bottle", "", false],
+  ["Gym bag + keys + badge by the door", "", false],
+  ["Screens off on time", "9:15 (5:30 wake) / 9:45 (6:00 wake).", true],
+  ["In bed, lights out by 10:00 / 10:30 PM", "7.5 hrs.", true]
+];
+const CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="#12161C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`;
+const clEl = document.getElementById('checklist');
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+let customChecks = Store.get('checklist:custom') || [];
+const doneSet = new Set();
+function renderChecklist(){
+  const rows = ITEMS.map(it=>({label:it[0],sub:it[1],must:it[2],custom:false}))
+    .concat(customChecks.map(label=>({label,sub:'',must:false,custom:true})));
+  clEl.innerHTML = rows.map(it=>{
+    const d = doneSet.has(it.label)?' done':'';
+    const m = it.must?' must':'';
+    const x = it.custom?`<button class="chk-x" data-label="${esc(it.label)}" aria-label="Remove">×</button>`:'';
+    return `<div class="check${m}${d}" data-label="${esc(it.label)}">
+       <div class="box">${CHECK}</div>
+       <div class="txt">${esc(it.label)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</div>${x}
+     </div>`;
+  }).join('');
+  updateProgress();
+}
+function updateProgress(){
+  const done = clEl.querySelectorAll('.check.done').length;
+  const total = clEl.querySelectorAll('.check').length;
+  document.getElementById('pcount').textContent = `${done} / ${total}`;
+  document.getElementById('barFill').style.width = (total?done/total*100:0)+"%";
+}
+clEl.addEventListener('click',e=>{
+  const x=e.target.closest('.chk-x');
+  if(x){const lbl=x.dataset.label; customChecks=customChecks.filter(l=>l!==lbl); doneSet.delete(lbl); Store.set('checklist:custom',customChecks); renderChecklist(); return;}
+  const row=e.target.closest('.check');
+  if(row){const lbl=row.dataset.label; doneSet.has(lbl)?doneSet.delete(lbl):doneSet.add(lbl); row.classList.toggle('done'); updateProgress();}
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{ doneSet.clear(); renderChecklist(); });
+document.getElementById('addCheck').addEventListener('click',()=>{
+  const inp=document.getElementById('newCheck'); const v=inp.value.trim(); if(!v) return;
+  customChecks.push(v); Store.set('checklist:custom',customChecks); inp.value=''; renderChecklist();
+});
+document.getElementById('newCheck').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('addCheck').click(); });
+renderChecklist();
+
+/* ---------- Interactive meals ---------- */
+const MEALS = [
+  {
+    id:"pre", tag:"Pre-Workout · required", timeId:"mPre", time:"after you brush · ~5:50",
+    title:"Not optional for you — fuel + electrolytes every day.",
+    note:"This drink replaces your wake-up glass of water — one item, after you brush. The low-sugar / low-electrolyte state on an empty morning stomach is a common trigger for both the palpitations and the dizziness, and this targets both. ⚠ Worth a quick word with your doctor about the palpitations + dizziness before daily 6 AM training becomes a habit — the drink treats the symptom, a doctor rules out what it can't fix.",
+    opts:[
+      {name:"Molasses + lemon + salt", badge:["default · best for you","go"], mac:[20,0,5,0,0], desc:"<b>1 tsp blackstrap molasses</b> + squeeze of lemon + pinch of salt in ~1 cup water. Stir and drink, sip the rest in the car. The sodium plus the potassium &amp; magnesium in the molasses steady the fluttery, lightheaded feeling — plain sugar alone wouldn't. Hold molasses to 1 tsp.", macro:"~20 kcal · 0g P · 5g C · electrolytes"},
+      {name:"Coconut water", badge:["also good","go"], mac:[45,0,9,0,0], desc:"~1 cup, straight. Potassium + a little fuel + hydration in one. Solid backup on lazy mornings.", macro:"~45 kcal · 0g P · 9g C · potassium"},
+      {name:"Lemon + salt water", badge:["skip this one","warn"], mac:[0,0,0,0,0], desc:"Pinch of salt + squeeze of lemon in water. Electrolytes but <b>zero fuel</b> — given your palpitations + dizziness you want fuel in the tank, so this isn't your pick. Here for completeness.", macro:"0 kcal · electrolytes only"},
+      {name:"OWYN + almond milk + berries", badge:["heavier · more settle","warn"], mac:[225,22,20,7,9], desc:"1 scoop OWYN + 1 cup unsweetened almond milk + 1 cup Kirkland berries, blended. <b>This is the shake that sat heavy right after waking before</b> — give it 30–45 min, or save it for a 6:00 wake. Real protein up front if your stomach tolerates it that early.", macro:"~225 kcal · 22g P · 20g C · 7g F"}
+    ]
+  },
+  {
+    id:"post", tag:"Post-Workout", timeId:"mPost", time:"~7:55 AM · at home",
+    title:"The protein meal of the morning — max 3 eggs.",
+    note:"Capped at 3 eggs. Option 2 (OWYN) is the one to tap if your protein counter above is running short for the day. On a 6:00 wake this gets packed and eaten at your desk ~9:00.",
+    opts:[
+      {name:"3 eggs + oats + greens", mac:[440,26,33,23,7], desc:"<b>3 boiled eggs</b> + ½ cup oats cooked in water + 1 cup sautéed spinach &amp; chard. Fuel-forward, lighter on protein — the rest of the day carries you to 140g.", macro:"~440 kcal · 26g P · 33g C · 23g F"},
+      {name:"3 eggs + sourdough + greens", mac:[400,25,26,21,4], desc:"<b>3 eggs</b> (boiled or scrambled, no oil) + 1 slice toasted sourdough + 1 cup sautéed greens. TJ's sourdough from the pantry.", macro:"~400 kcal · 25g P · 26g C · 21g F"},
+      {name:"3 eggs + OWYN + greens", badge:["most protein","go"], mac:[420,41,10,24,7], desc:"<b>3 boiled eggs</b> + 1 scoop OWYN (in water) + sautéed greens. The high-protein morning when you want to bank toward 140g early.", macro:"~420 kcal · 41g P · 10g C · 24g F"},
+      {name:"2 besan chilla + 3 eggs", mac:[470,31,23,26,6], desc:"Gram-flour pancakes (dairy-free) + <b>3 boiled eggs</b> + greens. Light pan, no oven.", macro:"~470 kcal · 31g P · 23g C · 26g F"},
+      {name:"Idli/dosa + 3 eggs + chutney", mac:[440,27,29,24,5], desc:"3 idli or 1–2 dosa from the fridge batter + <b>3 boiled eggs</b> + peanut-coconut chutney.", macro:"~440 kcal · 27g P · 29g C · 24g F"}
+    ]
+  },
+  {
+    id:"lunch", tag:"Lunch Stack", time:"12:30 PM",
+    title:"Rotates — bowl / wrap / dal / pasta / leftovers.",
+    note:"Curry rule applies: protein + gravy only, veggies on the side. The dal option is the fiber booster — pick it on a day the fiber number is low.",
+    opts:[
+      {name:"Rice bowl", mac:[530,49,44,14,5], desc:"⅔ cup rice + <b>5 oz oven chicken</b> (400°F) + roasted veggies. Lemon-tahini drizzle.", harini:"Full cup of rice.", macro:"~530 kcal · 49g P · 44g C · 14g F"},
+      {name:"Chipotle chicken wrap", mac:[480,51,40,9,6], desc:"Whole-wheat wrap + 5 oz chipotle-adobo chicken + greens + <b>chipotle-lime yogurt</b>. Leanest high-protein lunch.", macro:"~480 kcal · 51g P · 40g C · 9g F"},
+      {name:"Dal + chapati + veg", badge:["fiber booster","go"], mac:[600,24,78,19,18], desc:"1 cup toor dal with tadka + 2 chapati + roasted veggies + <b>1 boiled egg</b>. Veg day, big fiber.", macro:"~600 kcal · 24g P · 78g C · 19g F · 18g fiber"},
+      {name:"Olive oil pasta + chicken", mac:[605,54,42,19,5], desc:"Whole-wheat pasta in <b>garlic-herb olive oil</b> + 5 oz oven chicken + a little parmesan.", macro:"~605 kcal · 54g P · 42g C · 19g F"},
+      {name:"Leftover curry bowl", badge:["zero cook","go"], mac:[490,36,42,15,4], desc:"Last night's curry protein over ⅔ cup rice. No cooking.", macro:"~490 kcal · 36g P · 42g C · 15g F"}
+    ]
+  },
+  {
+    id:"snack", tag:"Snack", time:"4:00 PM",
+    title:"Afternoon protein top-up.",
+    note:"Where the OWYN scoop lives on most days. The dairy-free shake swaps Greek yogurt for almond milk; the no-powder one is for days you've already banked protein elsewhere.",
+    opts:[
+      {name:"Greek yogurt + OWYN + berries", badge:["default","go"], mac:[290,38,25,5,8], desc:"¾ cup 0% Greek yogurt + 1 scoop OWYN + 1 cup Kirkland 3-berry blend. Your highest-protein snack.", macro:"~290 kcal · 38g P · 25g C · 5g F"},
+      {name:"OWYN + almond milk + berries", badge:["dairy-free","go"], mac:[225,22,20,7,9], desc:"1 scoop OWYN + 1 cup unsweetened almond milk + 1 cup Kirkland berries, blended. Dairy-free version when you've had enough yogurt.", macro:"~225 kcal · 22g P · 20g C · 7g F"},
+      {name:"Greek yogurt + berries", mac:[160,18,21,0,8], desc:"¾ cup 0% Greek yogurt + 1 cup berries, no powder. Lighter — for days you've already hit protein.", macro:"~160 kcal · 18g P · 21g C · 0g F"}
+    ]
+  },
+  {
+    id:"dinner", tag:"Dinner", time:"~6:30 · done by 7:00 PM",
+    title:"Fresh-cooked, ≤30 min, oven-first. The full rotation:",
+    note:"Curry = protein + gravy only. Oven-first at 400°F. Chapati can swap for rice any curry night. Dosa batter stays in the fridge as your 10-minute emergency dinner. Tap the dice for a no-thinking pick.",
+    dice:true,
+    opts:[
+      {name:"Chicken curry", mac:[540,37,42,21,5], desc:"Season chicken thighs, <b>oven 400°F · 22 min</b>. Sauté onion 8 min → garlic+ginger 1 min → tomatoes + cumin, coriander, turmeric, garam masala, chili 8 min. Add chicken, simmer 5 min. Over ⅔ cup rice or chapati.", harini:"1 cup rice.", macro:"~540 kcal · 37g P · 42g C · 21g F"},
+      {name:"Oven fish (salmon / barramundi)", badge:["cleanest","go"], mac:[500,38,24,22,5], desc:"<b>400°F</b> with garlic-herb olive oil or miso-ginger glaze + roasted veggies + small rice.", harini:"Full rice + extra veg.", macro:"~500 kcal · 38g P · 24g C · 22g F"},
+      {name:"Shrimp curry", mac:[400,39,40,8,4], desc:"Sauté onion + garlic + ginger 5 min → tomatoes, turmeric, chili, cumin 5 min → <b>shrimp 4–5 min</b>. Curry only, over ⅔ cup rice. Leanest dinner.", harini:"1 cup rice.", macro:"~400 kcal · 39g P · 40g C · 8g F"},
+      {name:"Thai green / red curry", mac:[520,39,36,26,4], desc:"Fry 1 tsp paste 1 min → coconut milk, simmer → chicken 8–10 min (or shrimp 4 min) → finish with lime. No veggies in the curry. Jasmine rice.", harini:"1 cup rice.", macro:"~520 kcal · 39g P · 36g C · 26g F"},
+      {name:"Olive oil pasta + chicken", mac:[600,54,42,33,5], desc:"Whole-wheat pasta tossed in <b>garlic-herb olive oil</b>, oven chicken, a little parmesan.", harini:"Bigger pasta portion.", macro:"~600 kcal · 54g P · 42g C · 33g F"},
+      {name:"Shrimp pasta", mac:[525,47,42,30,5], desc:"Olive oil + garlic, <b>shrimp 4 min</b>, toss with pasta, parmesan + lemon.", harini:"Bigger portion.", macro:"~525 kcal · 47g P · 42g C · 30g F"},
+      {name:"Chipotle chicken wrap", mac:[600,54,45,26,6], desc:"Whole-wheat wrap + chipotle-adobo chicken + hummus + tahini. Friday default.", macro:"~600 kcal · 54g P · 45g C · 26g F"},
+      {name:"Mutton curry", badge:["alt Saturdays","go"], mac:[630,39,42,28,5], desc:"Slow mutton curry — protein + gravy only — over <b>saffron rice</b>. Alternates Saturdays with tacos.", harini:"1 cup saffron rice.", macro:"~630 kcal · 39g P · 42g C · 28g F"},
+      {name:"Palak paneer", badge:["contains dairy","warn"], mac:[510,22,41,26,6], desc:"Spinach gravy + paneer. <b>Note: paneer is dairy</b> — keep the portion modest. Chapati or ⅔ rice.", harini:"1 cup rice.", macro:"~510 kcal · 22g P · 41g C · 26g F"},
+      {name:"Chipotle-adobo tacos", mac:[370,36,30,8,6], desc:"Corn shells + chipotle-adobo chicken + <b>chipotle-lime yogurt</b> + roasted tomato salsa. Alternates Saturdays with mutton.", harini:"Extra shell + red rice.", macro:"~370 kcal · 36g P · 30g C · 8g F"},
+      {name:"Egg fried rice + shrimp", mac:[590,51,48,18,3], desc:"High-heat wok, <b>1 tsp oil max</b>. Scramble <b>3 eggs</b>, push aside. Garlic+ginger 30 sec → cold rice, crisp 2 min, toss → shrimp → soy + green onion.", harini:"Bigger portion.", macro:"~590 kcal · 51g P · 48g C · 18g F"},
+      {name:"Dosa + chutney", badge:["10-min backup","go"], mac:[320,9,40,14,3], desc:"From the fridge batter. Spread thin on a medium-high oiled pan until golden. Peanut-coconut chutney. <b>Add eggs</b> for protein.", macro:"~320 kcal · 9g P · 40g C · 14g F"}
+    ]
+  }
+];
+
+const sel = {}; // current selection per meal id
+function renderMeals(){
+  document.getElementById('meals').innerHTML = MEALS.map(m=>{
+    if(sel[m.id]===undefined) sel[m.id]=0;
+    const pills = m.opts.map((o,i)=>`<button class="pill ${i===sel[m.id]?'active':''}" data-m="${m.id}" data-i="${i}">${i+1}</button>`).join("")
+      + (m.dice?`<button class="pill dice" data-m="${m.id}" data-dice="1">🎲 <span>random</span></button>`:"");
+    const timeAttr = m.timeId?` id="${m.timeId}"`:"";
+    return `<div class="mcard">
+      <div class="mhead">
+        <span class="mtag">${m.tag}</span>
+        <span class="mtime"${timeAttr}>${m.time}</span>
+        <h3>${m.title}</h3>
+      </div>
+      <div class="pills">${pills}</div>
+      <div class="panel" id="panel-${m.id}">${renderPanel(m)}</div>
+      <p class="mnote">${m.note}</p>
+    </div>`;
+  }).join("");
+  updateMealTimes();
+  renderSummary();
+}
+function renderSummary(){
+  let t=[0,0,0,0,0];
+  MEALS.forEach(m=>{const o=m.opts[sel[m.id]].mac; for(let i=0;i<5;i++) t[i]+=o[i];});
+  const pOk = t[1]>=140;
+  document.getElementById('macsum').innerHTML=
+    `<div class="ms-item"><div class="ms-k">Calories</div><div class="ms-v">${Math.round(t[0])}</div></div>
+     <div class="ms-item protein ${pOk?'ok':'under'}"><div class="ms-k">Protein</div><div class="ms-v">${Math.round(t[1])}g <span>/140</span></div></div>
+     <div class="ms-item"><div class="ms-k">Carbs</div><div class="ms-v">${Math.round(t[2])}g</div></div>
+     <div class="ms-item"><div class="ms-k">Fat</div><div class="ms-v">${Math.round(t[3])}g</div></div>
+     <div class="ms-item"><div class="ms-k">Fiber</div><div class="ms-v">${Math.round(t[4])}g</div></div>
+     <div class="ms-cap">Live total across all 5 meals for your current picks. ${pOk?'✓ Over 140g protein.':'⚠ Under 140g — tap the OWYN post-workout option or a leaner-carb / higher-protein choice.'}</div>`;
+}
+function renderPanel(m){
+  const o = m.opts[sel[m.id]];
+  const badge = o.badge?`<span class="pbadge ${o.badge[1]}">${o.badge[0]}</span>`:"";
+  const harini = o.harini?`<div class="pharini"><b>Harini:</b> ${o.harini}</div>`:"";
+  return `<div class="pname">${o.name}${badge}</div>
+    <div class="pdesc">${o.desc}</div>${harini}
+    <div class="pmacro">${o.macro}</div>`;
+}
+document.getElementById('meals').addEventListener('click',e=>{
+  const b = e.target.closest('.pill'); if(!b) return;
+  const id = b.dataset.m;
+  const meal = MEALS.find(x=>x.id===id);
+  if(b.dataset.dice){
+    b.classList.add('spin'); setTimeout(()=>b.classList.remove('spin'),500);
+    let n; do{ n = Math.floor(Math.random()*meal.opts.length); }
+    while(meal.opts.length>1 && n===sel[id]);
+    sel[id]=n;
+  } else { sel[id]=+b.dataset.i; }
+  const card=b.closest('.mcard');
+  card.querySelectorAll('.pill').forEach(p=>p.classList.toggle('active', !p.dataset.dice && +p.dataset.i===sel[id]));
+  document.getElementById('panel-'+id).innerHTML = renderPanel(meal);
+  renderSummary();
+});
+renderMeals();
+
+/* ---------- Daily tracker ---------- */
+const TARGETS={k:1900,p:140,c:180,f:55,fb:30};
+const SLOT={pre:'Pre',post:'Post',lunch:'Lunch',snack:'Snack',dinner:'Dinner'};
+const MEAL_CHIPS=[];
+MEALS.forEach(m=>m.opts.forEach(o=>MEAL_CHIPS.push({name:SLOT[m.id]+' · '+o.name,k:o.mac[0],p:o.mac[1],c:o.mac[2],f:o.mac[3],fb:o.mac[4]})));
+const FOOD_ITEMS=[
+  {name:'1 boiled egg',k:72,p:6,c:1,f:5,fb:0},
+  {name:'1 scoop OWYN',k:130,p:20,c:4,f:4,fb:4},
+  {name:'5 oz chicken',k:230,p:43,c:0,f:5,fb:0},
+  {name:'5 oz shrimp',k:150,p:36,c:0,f:2,fb:0},
+  {name:'5 oz salmon',k:330,p:35,c:0,f:18,fb:0},
+  {name:'1 cup dal',k:190,p:9,c:30,f:3,fb:8},
+  {name:'¾ cup Greek yogurt',k:100,p:17,c:6,f:0,fb:0},
+  {name:'1 cup almond milk (unsw.)',k:30,p:1,c:1,f:3,fb:1},
+  {name:'1 cup berries',k:60,p:1,c:15,f:0,fb:4},
+  {name:'1 cup greens (sautéed)',k:70,p:3,c:4,f:5,fb:3},
+  {name:'2 besan chilla',k:180,p:10,c:18,f:6,fb:4},
+  {name:'1 tbsp olive oil',k:120,p:0,c:0,f:14,fb:0},
+  {name:'1 Medjool date',k:66,p:0,c:18,f:0,fb:2},
+  {name:'1 sq dark chocolate',k:60,p:1,c:4,f:5,fb:1}
+];
+const CARB_ITEMS=[
+  {name:'1 slice sourdough',k:110,p:4,c:20,f:1,fb:1},
+  {name:'⅔ cup rice',k:140,p:3,c:30,f:0,fb:1},
+  {name:'1 cup rice',k:205,p:4,c:45,f:0,fb:1},
+  {name:'1 chapati',k:120,p:3,c:18,f:3,fb:3},
+  {name:'1 jowar roti',k:110,p:3,c:22,f:1,fb:3},
+  {name:'½ cup oats (dry)',k:150,p:5,c:27,f:3,fb:4},
+  {name:'1 whole-wheat wrap',k:200,p:6,c:36,f:4,fb:5},
+  {name:'2 oz pasta (cooked)',k:210,p:7,c:42,f:2,fb:5},
+  {name:'3 idli',k:120,p:6,c:24,f:1,fb:3},
+  {name:'1 dosa',k:110,p:3,c:18,f:3,fb:1}
+];
+let curDate=new Date();
+let log=[];
+function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function loadDay(){log=Store.get('log:'+dateKey(curDate))||[];renderTracker();}
+function saveDay(){Store.set('log:'+dateKey(curDate),log);}
+function addLog(it){log.push({name:it.name,k:it.k,p:it.p,c:it.c,f:it.f,fb:it.fb,uid:String(Date.now())+Math.random().toFixed(4)});saveDay();renderTracker();}
+function renderTracker(){
+  const isToday=dateKey(curDate)===dateKey(new Date());
+  document.getElementById('dLabel').textContent=(isToday?'Today · ':'')+curDate.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  let t={k:0,p:0,c:0,f:0,fb:0};log.forEach(i=>{t.k+=i.k;t.p+=i.p;t.c+=i.c;t.f+=i.f;t.fb+=i.fb;});
+  const bar=(lbl,val,tgt,key)=>{const pct=Math.min(100,Math.round(val/tgt*100));const hit=val>=tgt;
+    const cls=(key==='p')?('pbar'+(hit?' ok':'')):'';const unit=key==='k'?'':'g';
+    return `<div class="tbar ${cls}"><div class="tbar-top"><span>${lbl}</span><span class="tbar-num">${Math.round(val)}<small>/${tgt}${unit}</small></span></div><div class="tbar-track"><i style="width:${pct}%"></i></div></div>`;};
+  document.getElementById('trkTotals').innerHTML=bar('Calories',t.k,TARGETS.k,'k')+bar('Protein',t.p,TARGETS.p,'p')+bar('Carbs',t.c,TARGETS.c,'c')+bar('Fat',t.f,TARGETS.f,'f')+bar('Fiber',t.fb,TARGETS.fb,'fb');
+  document.getElementById('trkLog').innerHTML = log.length
+    ? log.map(i=>`<div class="log-row"><div class="log-nm">${i.name}</div><div class="log-mc">${i.k} kcal · ${i.p}P · ${i.c}C · ${i.f}F</div><button class="log-x" data-uid="${i.uid}">×</button></div>`).join('')
+    : '<div class="log-empty">Nothing logged yet — tap a quick-add below.</div>';
+}
+document.getElementById('chipMeals').innerHTML=MEAL_CHIPS.map((c,i)=>`<button class="chip" data-src="m" data-i="${i}">${c.name} <small>${c.p}P</small></button>`).join('');
+document.getElementById('chipItems').innerHTML=FOOD_ITEMS.map((c,i)=>`<button class="chip" data-src="i" data-i="${i}">${c.name} <small>${c.p}P</small></button>`).join('');
+document.getElementById('chipCarbs').innerHTML=CARB_ITEMS.map((c,i)=>`<button class="chip" data-src="c" data-i="${i}">${c.name} <small>${c.c}C</small></button>`).join('');
+document.getElementById('tab-tracker').addEventListener('click',e=>{
+  const chip=e.target.closest('.chip');
+  if(chip){const arr=chip.dataset.src==='m'?MEAL_CHIPS:(chip.dataset.src==='c'?CARB_ITEMS:FOOD_ITEMS);addLog(arr[+chip.dataset.i]);return;}
+  const x=e.target.closest('.log-x');
+  if(x){const u=x.dataset.uid;log=log.filter(i=>String(i.uid)!==u);saveDay();renderTracker();}
+});
+document.getElementById('cAdd').addEventListener('click',()=>{
+  const g=id=>document.getElementById(id);
+  const num=id=>Math.max(0,Math.round(parseFloat(g(id).value)||0));
+  addLog({name:(g('cName').value.trim())||'Custom item',k:num('cK'),p:num('cP'),c:num('cC'),f:num('cF'),fb:num('cFb')});
+  ['cName','cK','cP','cC','cF','cFb'].forEach(id=>g(id).value='');
+});
+document.getElementById('dPrev').addEventListener('click',()=>{curDate.setDate(curDate.getDate()-1);loadDay();});
+document.getElementById('dNext').addEventListener('click',()=>{curDate.setDate(curDate.getDate()+1);loadDay();});
+document.getElementById('dReset').addEventListener('click',()=>{log=[];saveDay();renderTracker();});
+loadDay();
+
+/* ---------- Tabs ---------- */
+function showTab(t){
+  document.querySelectorAll('.tabbtn').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));
+  document.querySelectorAll('.tabpanel').forEach(p=>{
+    const on = p.id==='tab-'+t;
+    p.classList.toggle('active',on);
+    p.style.display = on ? 'block' : 'none';
+  });
+}
+document.getElementById('tabbar').addEventListener('click',e=>{
+  const b=e.target.closest('.tabbtn'); if(!b) return;
+  showTab(b.dataset.tab);
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+showTab('schedule');
+
+setMode("530");
+updateProgress();
+</script>
+</body>
+</html>
